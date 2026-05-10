@@ -1,0 +1,22 @@
+# Core Dependencies
+streamlit>=1.28.0
+plotly>=5.18.0
+pandas>=2.0.0
+numpy>=1.24.0
+networkx>=3.2.0
+
+# NLP (optional - project works without these using built-in alternatives)
+# Uncomment if you want enhanced NLP capabilities:
+# nltk>=3.8.0
+# spacy>=3.7.0
+
+# Transformers (optional - project uses simulated model by default)
+# Uncomment for real transformer models:
+# transformers>=4.35.0
+# torch>=2.0.0
+
+# Testing
+pytest>=7.4.0
+
+# Utilities
+emoji>=2.8.0

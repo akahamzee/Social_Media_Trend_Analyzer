@@ -1,0 +1,135 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+
+\geometry{margin=0.65in}
+\setlength{\parskip}{0.3em}
+
+\title{\textbf{Emotion-Based Social Media Trend Analyzer}\\
+\small Data Structures, Algorithms, and Implementation Analysis}
+\author{
+    Hamza Khan (503819) \texttt{hkhan.bscs24seecs@seecs.edu.pk}\\
+    Abdul Rehman Saud (501477) \texttt{asaud.bscs24seecs@seecs.edu.pk}
+}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Problem Statement}
+
+The Emotion-Based Social Media Trend Analyzer analyzes social media content to detect emotions and identify trending topics in real-time. The system processes posts from Twitter, Facebook, Instagram, and Reddit, classifies emotions using NLP, tracks hashtags, detects spikes, and provides interactive visualization. Built using Python 3.9+ with custom data structure implementations, demonstrating practical application of DSA concepts in NLP and social media analysis. Key challenges addressed include: real-time emotion detection (6 emotions), efficient trend identification, spike detection, multi-domain classification (fashion, food, memes, lifestyle, entertainment, sports, politics), user profiling, and personalized recommendations.
+
+\section{Data Structures and Big-O Analysis}
+
+\subsection{Linked List}
+\textbf{Location}: \texttt{backend/dsa\_structures/linked\_list.py}. Singly/doubly linked lists with O(1) insert/delete at head/tail, O(n) search/traverse, Space O(n). Used for dynamic post streaming and sequential processing.
+
+\subsection{Hash Table}
+\textbf{Location}: \texttt{backend/dsa\_structures/hash\_table.py}. Separate chaining, MD5 hashing, dynamic resizing at load factor $>$ 0.75. Put/Get/Remove O(1) avg, O(n) worst, Space O(n). Used for emotion lexicon O(1) lookups, hashtag frequency tracking, user profiles.
+
+\subsection{Graph}
+\textbf{Location}: \texttt{backend/dsa\_structures/graph.py}. Adjacency list, weighted edges. Add vertex/edge O(1), BFS/DFS O(V+E), Space O(V+E). Used for topic co-occurrence networks, community detection, category similarity in recommendations.
+
+\subsection{Max Heap}
+\textbf{Location}: \texttt{backend/dsa\_structures/heap.py}. Array-based, sift-up/down. Push/Pop O(log n), Top-k O(k log n), Space O(n). Used for top-K trending extraction, priority processing, user ranking.
+
+\subsection{Queue}
+\textbf{Location}: \texttt{backend/dsa\_structures/queue\_ds.py}. FIFO with circular buffer variant. Enqueue/Dequeue O(1), Space O(n). Used for stream buffering and event processing.
+
+\subsection{Sliding Window}
+\textbf{Location}: \texttt{backend/dsa\_structures/sliding\_window.py}. Time-based window with auto cleanup. Add O(1), Stats O(n), Space O(window). Used for spike detection via z-score, running statistics.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Data Structure} & \textbf{Key Operation} & \textbf{Complexity} \\
+\hline
+Linked List & Insert/Delete & O(1) \\
+Hash Table & Lookup & O(1) avg \\
+Graph & BFS/DFS & O(V+E) \\
+Max Heap & Top-k & O(k log n) \\
+Queue & Enqueue/Dequeue & O(1) \\
+Sliding Window & Add/Stats & O(1)/O(n) \\
+\hline
+\end{tabular}
+\caption{Data Structures Complexity Summary}
+\end{table}
+
+\section{Algorithmic Concepts}
+
+\textbf{Hashing}: MD5 for strings, separate chaining, auto-resize at load factor $>$ 0.75. Applications: O(1) emotion lexicon lookups, hashtag frequency tracking, user profile storage, keyword matching.\\
+\textbf{Sorting}: MaxHeap O(k log n) top-k extraction (more efficient than O(n log n) full sort), Timsort O(n log n) for general sorting, edge sorting O(E log E). Used for trending hashtags, user rankings, recommendations.\\
+\textbf{Graph Traversal}: \textbf{BFS} (O(V+E)) - connected topics, communities, shortest paths, related items. \textbf{DFS with Backtracking} (O(V+E)) - deep exploration, automatically backtracks at dead ends, finds chains/components. Used in recommendation engine for similarity exploration.\\
+\textbf{Other}: Z-score $z = \frac{x - \mu}{\sigma}$ for spike detection; Time-decay $w(t) = e^{-\frac{0.693 \cdot \text{age}}{\text{decay}}}$; Weighted scoring $\text{score} = \alpha \cdot \text{recency} + (1-\alpha) \cdot \text{frequency}$.
+
+\section{Functional Modules}
+
+\textbf{NLP - Trend Analysis} (\texttt{trend\_detection/}): HashtagTracker (HashTable + MaxHeap), TopicGraph (Graph + BFS/DFS), SpikeDetector (SlidingWindow + z-score), MultiDomainTracker. DSA: HashTable O(1), MaxHeap O(k log n), Graph O(V+E), SlidingWindow O(1).\\
+\textbf{Emotional Receptivity} (\texttt{emotion\_engine/}): LexiconClassifier (HashTable), TransformerClassifier, EmotionEnsemble (40\% lexicon, 60\% transformer). Detects 6 emotions: Joy, Anger, Sadness, Fear, Disgust, Surprise. DSA: HashTable O(1) lookups, Arrays for vectors, O(n) averaging.\\
+\textbf{Backtrack Event (DFS)} (\texttt{graph.py}): Recursively explores topic networks, backtracks at dead ends, finds chains/components. Used in recommendation engine for similarity exploration via DFS traversal of category similarity graph.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Operation} & \textbf{Time} & \textbf{Space} \\
+\hline
+Post insertion & O(1) & O(1) \\
+Emotion classification & O(tokens) & O(1) \\
+Hashtag lookup & O(1) avg & O(n) \\
+Top-k trending & O(n log k) & O(k) \\
+BFS/DFS traversal & O(V + E) & O(V) \\
+Spike detection & O(1) & O(window) \\
+User profile update & O(1) & O(1) \\
+Recommendation generation & O(n log k) & O(n) \\
+\hline
+\end{tabular}
+\caption{System-Wide Complexity}
+\end{table}
+
+\section{Results and Demonstrations}
+
+\textbf{Capabilities}: Emotion detection (6 emotions via ensemble), Trend detection (MaxHeap hashtags, Graph networks, SlidingWindow spikes), Multi-domain (Fashion 7, Food 8, Meme 7, Lifestyle 8, Entertainment/Sports/Politics), User profiling (HashTable storage, Graph+MaxHeap recommendations). \textbf{Performance}: 100+ posts/second, O(n) memory, handles thousands of hashtags/posts.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{docs/dsa_diagrams/overview_tab.png}
+\includegraphics[width=0.48\textwidth]{docs/dsa_diagrams/trends_tab.png}
+\caption{Dashboard Overview (left) and Trending Hashtags - MaxHeap top-K (right)}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{docs/dsa_diagrams/network_tab.png}
+\includegraphics[width=0.48\textwidth]{docs/dsa_diagrams/alerts_tab.png}
+\caption{Topic Network Graph - BFS/DFS (left) and Spike Detection - SlidingWindow+z-score (right)}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{docs/dsa_diagrams/recommendations_tab.png}
+\includegraphics[width=0.48\textwidth]{docs/dsa_diagrams/users_tab.png}
+\caption{Recommendation Engine - Graph+MaxHeap (left) and User Profiling - HashTable (right)}
+\end{figure}
+
+\section{Limitations and Future Improvements}
+
+\textbf{Limitations}: Mock APIs (not real social media), simulated transformer model, 6 basic emotions only, in-memory structures, single-threaded, SQLite limits, no distributed processing, Python performance constraints, Streamlit UI limitations.\\
+\textbf{Future}: Short-term - Real API integration (Twitter/Facebook/Instagram), BERT/RoBERTa models, Redis caching, parallel processing, multi-language. Long-term - Distributed architecture (PostgreSQL/MongoDB, microservices, Kafka), ML integration (custom models, collaborative filtering), WebSocket updates, mobile app, Neo4j for complex relationships.
+
+\section{Conclusion}
+
+This project demonstrates practical application of fundamental data structures and algorithms in social media analysis. Achievements: custom DSA implementations (linked lists, hash tables, graphs, heaps, queues, sliding windows), efficient algorithms with optimal complexity, real-world NLP and trend analysis, modular architecture, comprehensive functionality (emotion detection, trend analysis, recommendations). The system showcases proficiency in data structure design, algorithm optimization, and full-stack development, translating theoretical computer science concepts to practical solutions in social media analytics and NLP.
+
+\end{document}

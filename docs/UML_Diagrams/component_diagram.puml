@@ -1,0 +1,118 @@
+@startuml component_diagram
+
+title Emotion-Based Social Media Trend Analyzer - Component Diagram
+
+skinparam backgroundColor white
+skinparam component {
+    BackgroundColor LightYellow
+    BorderColor DarkOrange
+}
+skinparam package {
+    BackgroundColor AliceBlue
+    BorderColor SteelBlue
+}
+skinparam database {
+    BackgroundColor LightGreen
+}
+
+package "Frontend Layer" {
+    [Streamlit Dashboard] as Dashboard
+    [Plotly Charts] as Charts
+    [NetworkX Graphs] as NetworkViz
+    
+    Dashboard --> Charts : uses
+    Dashboard --> NetworkViz : uses
+}
+
+package "Backend Layer" {
+    
+    package "Data Collection" {
+        [Twitter Mock API] as TwitterAPI
+        [Facebook Mock API] as FacebookAPI
+        [Instagram Mock API] as InstagramAPI
+        [Stream Manager] as StreamMgr
+        
+        StreamMgr --> TwitterAPI
+        StreamMgr --> FacebookAPI
+        StreamMgr --> InstagramAPI
+    }
+    
+    package "NLP Processing" {
+        [Text Processor] as TextProc
+        [Emoji Mapper] as EmojiMap
+        [Preprocessing Pipeline] as Pipeline
+        
+        Pipeline --> TextProc
+        Pipeline --> EmojiMap
+    }
+    
+    package "Emotion Analysis" {
+        [Lexicon Classifier] as Lexicon
+        [Transformer Classifier] as Transformer
+        [Ensemble Combiner] as Ensemble
+        
+        Ensemble --> Lexicon
+        Ensemble --> Transformer
+    }
+    
+    package "Trend Analysis" {
+        [Hashtag Tracker] as HashtagTrack
+        [Topic Graph] as TopicAnalysis
+        [Spike Detector] as SpikeDetect
+    }
+    
+    package "Core DSA" {
+        [Linked List] as LL
+        [Hash Table] as HT
+        [Graph (Adjacency List)] as Graph
+        [Max Heap] as Heap
+        [Queue] as Queue
+        [Sliding Window] as Window
+    }
+    
+    [Main Orchestrator] as Main
+}
+
+package "Data Layer" {
+    database "SQLite DB" as DB {
+        [Posts Table]
+        [Emotions Table]
+        [Trends Table]
+        [Alerts Table]
+    }
+    
+    [CRUD Repositories] as CRUD
+    CRUD --> DB
+}
+
+' Connections between layers
+Dashboard ..> Main : API calls
+
+Main --> StreamMgr : fetch posts
+Main --> Pipeline : preprocess
+Main --> Ensemble : classify
+Main --> HashtagTrack : track trends
+Main --> TopicAnalysis : build network
+Main --> SpikeDetect : detect spikes
+Main --> CRUD : persist
+
+' DSA usage connections
+Lexicon --> HT : word lookup
+HashtagTrack --> HT : frequency
+HashtagTrack --> Heap : top-k
+TopicAnalysis --> Graph : co-occurrence
+StreamMgr --> Queue : buffering
+SpikeDetect --> Window : anomaly detection
+
+note right of "Core DSA"
+  Custom implementations of
+  fundamental data structures
+  for educational demonstration
+end note
+
+note bottom of Dashboard
+  Interactive web interface
+  with real-time updates
+end note
+
+@enduml

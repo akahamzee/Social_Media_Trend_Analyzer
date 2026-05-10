@@ -1,0 +1,122 @@
+@startuml sequence_diagram
+
+title Emotion Analysis Pipeline - Sequence Diagram
+
+skinparam backgroundColor white
+skinparam sequenceMessageAlign center
+
+actor User
+participant "Dashboard" as Dashboard
+participant "StreamManager" as Stream
+participant "MockAPIs" as APIs
+participant "Preprocessor" as Preproc
+participant "EmotionEnsemble" as Emotion
+participant "HashtagTracker" as Hashtag
+participant "TopicGraph" as Graph
+participant "SpikeDetector" as Spike
+participant "Database" as DB
+
+== Fetch and Analyze Flow ==
+
+User -> Dashboard: Click "Fetch & Analyze"
+activate Dashboard
+
+Dashboard -> Stream: fetch_batch(count=15)
+activate Stream
+
+Stream -> APIs: get_tweets(count=5)
+activate APIs
+APIs --> Stream: List[Tweet]
+deactivate APIs
+
+Stream -> APIs: get_posts(count=5)
+activate APIs
+APIs --> Stream: List[FacebookPost]
+deactivate APIs
+
+Stream -> APIs: get_posts(count=5)
+activate APIs
+APIs --> Stream: List[InstagramPost]
+deactivate APIs
+
+Stream --> Dashboard: List[UnifiedPost]
+deactivate Stream
+
+loop For each post
+    Dashboard -> Preproc: process_post(post)
+    activate Preproc
+    Preproc -> Preproc: clean_text()
+    Preproc -> Preproc: tokenize()
+    Preproc -> Preproc: extract_hashtags()
+    Preproc -> Preproc: map_emojis()
+    Preproc --> Dashboard: PreprocessedPost
+    deactivate Preproc
+    
+    Dashboard -> Emotion: predict(text, tokens)
+    activate Emotion
+    Emotion -> Emotion: lexicon_classify()
+    Emotion -> Emotion: transformer_classify()
+    Emotion -> Emotion: combine_weighted()
+    Emotion --> Dashboard: EnsemblePrediction
+    deactivate Emotion
+    
+    Dashboard -> Hashtag: track(hashtag)
+    activate Hashtag
+    Hashtag -> Hashtag: increment_frequency()
+    Hashtag --> Dashboard: count
+    deactivate Hashtag
+    
+    Dashboard -> Graph: add_co_occurrence(hashtags)
+    activate Graph
+    Graph -> Graph: add_edges()
+    Graph --> Dashboard: void
+    deactivate Graph
+    
+    Dashboard -> Spike: add_post_emotions(scores)
+    activate Spike
+    Spike -> Spike: update_window()
+    Spike -> Spike: calculate_z_score()
+    alt Z-Score > Threshold
+        Spike -> Spike: create_alert()
+        Spike --> Dashboard: Alert
+    else Normal
+        Spike --> Dashboard: None
+    end
+    deactivate Spike
+    
+    Dashboard -> DB: save_post()
+    Dashboard -> DB: save_emotions()
+end
+
+Dashboard --> User: Display Results
+deactivate Dashboard
+
+== Get Trending ==
+
+User -> Dashboard: View Trends Tab
+activate Dashboard
+
+Dashboard -> Hashtag: get_trending(top_k=10)
+activate Hashtag
+Hashtag -> Hashtag: build_max_heap()
+Hashtag -> Hashtag: extract_top_k()
+Hashtag --> Dashboard: List[TrendingHashtag]
+deactivate Hashtag
+
+Dashboard --> User: Display Trending Chart
+deactivate Dashboard
+
+== Spike Alert Flow ==
+
+User -> Dashboard: View Alerts Tab
+activate Dashboard
+
+Dashboard -> Spike: get_recent_alerts()
+activate Spike
+Spike --> Dashboard: List[Alert]
+deactivate Spike
+
+Dashboard --> User: Display Alerts
+deactivate Dashboard
+
+@enduml

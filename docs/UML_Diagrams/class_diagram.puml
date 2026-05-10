@@ -1,0 +1,268 @@
+@startuml class_diagram
+
+title Emotion-Based Social Media Trend Analyzer - Class Diagram
+
+skinparam classAttributeIconSize 0
+skinparam backgroundColor white
+skinparam class {
+    BackgroundColor LightBlue
+    BorderColor DarkBlue
+    ArrowColor DarkBlue
+}
+
+package "DSA Structures" {
+    class Node {
+        +data: Any
+        +next: Node
+        +timestamp: datetime
+    }
+    
+    class LinkedList {
+        -head: Node
+        -tail: Node
+        -_size: int
+        +insert_at_head(data): Node
+        +insert_at_tail(data): Node
+        +delete_at_head(): Any
+        +search(data): Node
+        +to_list(): List
+    }
+    
+    class HashNode {
+        +key: Any
+        +value: Any
+        +next: HashNode
+    }
+    
+    class HashTable {
+        -capacity: int
+        -_size: int
+        -_buckets: List[HashNode]
+        +put(key, value): void
+        +get(key): Any
+        +remove(key): Any
+        +contains(key): bool
+        +increment(key): int
+    }
+    
+    class Graph {
+        -directed: bool
+        -_adjacency_list: Dict
+        +add_vertex(vertex): bool
+        +add_edge(source, target, weight): void
+        +bfs(start): List
+        +dfs(start): List
+        +find_connected_components(): List
+    }
+    
+    class MaxHeap {
+        -_heap: List[HeapItem]
+        +push(priority, item): void
+        +pop(): Tuple
+        +peek(): Tuple
+        +get_top_k(k): List
+    }
+    
+    class Queue {
+        -_items: List
+        -max_size: int
+        +enqueue(item): bool
+        +dequeue(): Any
+        +peek(): Any
+    }
+    
+    class SlidingWindow {
+        -window_size: timedelta
+        -_items: List
+        +add(item, timestamp): void
+        +get_stats(): WindowStats
+        +is_spike(value, threshold): bool
+    }
+    
+    LinkedList --> Node
+    HashTable --> HashNode
+}
+
+package "Data Collection" {
+    class Tweet {
+        +id: str
+        +text: str
+        +username: str
+        +created_at: datetime
+        +hashtags: List[str]
+        +platform: str
+    }
+    
+    class TwitterMockAPI {
+        +get_tweets(count, filter): List[Tweet]
+        +stream_tweets(batch_size): List[Tweet]
+    }
+    
+    class FacebookMockAPI {
+        +get_posts(count, filter): List[FacebookPost]
+    }
+    
+    class InstagramMockAPI {
+        +get_posts(count, filter): List[InstagramPost]
+    }
+    
+    class StreamManager {
+        -twitter_api: TwitterMockAPI
+        -facebook_api: FacebookMockAPI
+        -instagram_api: InstagramMockAPI
+        -post_queue: Queue
+        +fetch_batch(count): List[UnifiedPost]
+        +stream(): Generator
+    }
+    
+    StreamManager --> TwitterMockAPI
+    StreamManager --> FacebookMockAPI
+    StreamManager --> InstagramMockAPI
+    StreamManager --> Queue
+    TwitterMockAPI --> Tweet
+}
+
+package "Preprocessing" {
+    class TextProcessor {
+        -STOPWORDS: Set
+        +extract_hashtags(text): List
+        +clean_text(text): str
+        +tokenize(text): List
+        +process(text): ProcessedText
+    }
+    
+    class EmojiMapper {
+        -EMOJI_MAP: Dict
+        +get_emoji_text(emoji): str
+        +replace_emojis(text): str
+        +get_emoji_emotions(text): Dict
+    }
+    
+    class PreprocessingPipeline {
+        -text_processor: TextProcessor
+        -emoji_mapper: EmojiMapper
+        +process_post(post): PreprocessedPost
+        +process_batch(posts): List
+    }
+    
+    PreprocessingPipeline --> TextProcessor
+    PreprocessingPipeline --> EmojiMapper
+}
+
+package "Emotion Engine" {
+    class EmotionScores {
+        +joy: float
+        +anger: float
+        +sadness: float
+        +fear: float
+        +disgust: float
+        +surprise: float
+        +dominant_emotion(): Tuple
+        +normalize(): EmotionScores
+    }
+    
+    class LexiconEmotionClassifier {
+        -lexicon: HashTable
+        +classify(tokens): EmotionScores
+        +classify_text(text): EmotionScores
+    }
+    
+    class TransformerEmotionClassifier {
+        +predict(text): TransformerPrediction
+        +predict_batch(texts): List
+    }
+    
+    class EmotionEnsemble {
+        -lexicon_classifier: LexiconEmotionClassifier
+        -transformer_classifier: TransformerEmotionClassifier
+        -lexicon_weight: float
+        -transformer_weight: float
+        +predict(text, tokens): EnsemblePrediction
+    }
+    
+    LexiconEmotionClassifier --> HashTable
+    LexiconEmotionClassifier --> EmotionScores
+    EmotionEnsemble --> LexiconEmotionClassifier
+    EmotionEnsemble --> TransformerEmotionClassifier
+}
+
+package "Trend Detection" {
+    class HashtagTracker {
+        -frequency_counter: FrequencyCounter
+        -metadata: HashTable
+        +track(hashtag, platform): int
+        +get_trending(top_k): List[TrendingHashtag]
+    }
+    
+    class TopicGraph {
+        -graph: Graph
+        +add_co_occurrence(topics): void
+        +find_communities_bfs(): List[TopicCluster]
+        +get_related_topics(topic): List
+    }
+    
+    class SpikeDetector {
+        -emotion_windows: Dict[str, SlidingWindow]
+        -alerts: List[Alert]
+        +add_emotion_score(emotion, score): Alert
+        +get_recent_alerts(): List[Alert]
+    }
+    
+    HashtagTracker --> HashTable
+    HashtagTracker --> MaxHeap
+    TopicGraph --> Graph
+    SpikeDetector --> SlidingWindow
+}
+
+package "Database" {
+    class Database {
+        -connection: Connection
+        -db_path: str
+        +execute(query): Cursor
+        +commit(): void
+        +close(): void
+    }
+    
+    class PostRepository {
+        -db: Database
+        +create(post_data): str
+        +get_by_id(id): Dict
+        +get_all(limit, offset): List
+    }
+    
+    class EmotionRepository {
+        -db: Database
+        +create(emotion_data): int
+        +get_by_post_id(post_id): Dict
+        +get_emotion_distribution(): Dict
+    }
+    
+    PostRepository --> Database
+    EmotionRepository --> Database
+}
+
+package "Main Application" {
+    class EmotionAnalyzer {
+        -stream_manager: StreamManager
+        -preprocessor: PreprocessingPipeline
+        -emotion_classifier: EmotionEnsemble
+        -hashtag_tracker: HashtagTracker
+        -topic_graph: TopicGraph
+        -spike_detector: SpikeDetector
+        -db: Database
+        +analyze_post(post): Dict
+        +fetch_and_analyze(count): List
+        +get_trending_hashtags(): List
+        +get_stats(): Dict
+    }
+    
+    EmotionAnalyzer --> StreamManager
+    EmotionAnalyzer --> PreprocessingPipeline
+    EmotionAnalyzer --> EmotionEnsemble
+    EmotionAnalyzer --> HashtagTracker
+    EmotionAnalyzer --> TopicGraph
+    EmotionAnalyzer --> SpikeDetector
+    EmotionAnalyzer --> Database
+}
+
+@enduml
